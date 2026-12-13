@@ -58,6 +58,20 @@ img{display:block}
   transition:opacity .5s var(--ease),visibility .5s;
 }
 #entrance.gone{opacity:0;visibility:hidden}
+
+/* 合同展のときだけ出る、ロビーへ戻るボタン */
+.lobby-btn{position:fixed;z-index:24;display:none;
+  left:calc(12px + env(safe-area-inset-left));
+  top:calc(12px + env(safe-area-inset-top));
+  align-items:center;gap:6px;
+  padding:9px 16px;border-radius:999px;
+  background:rgba(22,24,27,.52);border:1px solid rgba(255,255,255,.42);
+  color:#FBFBF9;font-family:var(--gothic);font-size:12px;letter-spacing:.08em;
+  text-decoration:none;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  transition:background .25s,border-color .25s}
+.lobby-btn::before{content:"←";font-size:11px;opacity:.9}
+.lobby-btn:hover{background:rgba(214,176,112,.34);border-color:#fff}
 .ent-eyebrow{
   font-family:var(--mincho);font-size:11px;letter-spacing:.42em;
   color:var(--ent-sub);text-indent:.42em;
@@ -99,6 +113,99 @@ img{display:block}
   transition:background .3s,border-color .3s;
 }
 .enter:hover{background:rgba(140,140,140,.16);border-color:var(--ent-title)}
+
+/* ---------- 自分の絵の壁（左右の飾りは端に固定、真ん中だけ伸びます） ---------- */
+.scene-l,.scene-r,.scene-m{
+  position:absolute;top:0;bottom:0;z-index:1;pointer-events:none;
+  background-image:var(--wall-url);background-repeat:no-repeat;
+}
+.scene-l{left:0;width:var(--vis-l);background-size:var(--wall-w) 100%;background-position:left center}
+.scene-r{right:0;width:var(--vis-r);background-size:var(--wall-w) 100%;background-position:right center}
+.scene-m{left:var(--vis-l);right:var(--vis-r);
+  background-size:var(--mid-w) 100%;background-position:var(--mid-x) center}
+/* 左右の飾りが0％のときは、絵をそのまま画面いっぱいに広げます */
+.room.cover .scene-m{left:0;right:0;background-size:cover;background-position:center}
+body.wall-scene .room.cover .wall{padding-left:var(--edge);padding-right:var(--edge)}
+body.wall-scene .room.cover .plate{left:var(--edge)}
+body.wall-scene .room{background:var(--room-bg,#15161A)}
+/* 壁の絵が見つからない部屋は、ふつうの色の壁に戻します（真っ暗にしないため） */
+body.wall-scene .room.nowall{
+  background:linear-gradient(180deg,var(--wall-hi) 0%,var(--wall) 46%,var(--wall-dk) var(--horizon))}
+body.wall-scene .room.nowall::before,
+body.wall-scene .room.nowall::after{display:block}
+body.wall-scene .room.nowall .wall{padding-left:var(--edge);padding-right:var(--edge)}
+body.wall-scene .room.nowall .plate{left:var(--edge)}
+body.wall-scene .room::before,body.wall-scene .room::after{display:none}
+body.wall-scene .wall{padding-left:calc(var(--vis-l) + 14px);padding-right:calc(var(--vis-r) + 14px)}
+body.wall-scene .plate{left:calc(var(--vis-l) + 14px)}
+body.wall-scene .profile-room .wall{
+  padding-left:16px;padding-right:16px;transform:none}
+/* 絵の壁のときは、下のナビに床の色を敷けないので、ボタン自身を浮かせます */
+body.wall-scene #nav{background:none}
+body.wall-scene .navbtn{
+  background:rgba(252,251,249,.84);backdrop-filter:blur(3px);
+  border-color:rgba(60,68,75,.26);box-shadow:0 2px 9px rgba(0,0,0,.28)}
+body.wall-scene .dots{
+  padding:9px 13px;border-radius:999px;
+  background:rgba(252,251,249,.84);backdrop-filter:blur(3px);
+  box-shadow:0 2px 9px rgba(0,0,0,.28)}
+body.wall-scene.dark-room .navbtn{
+  background:rgba(20,18,24,.68);color:#EDE6DA;border-color:rgba(237,230,218,.3)}
+body.wall-scene.dark-room .dots{background:rgba(20,18,24,.68)}
+body.wall-scene .profile-room .card{
+  max-width:min(560px, calc(100vw - 32px));
+  max-height:calc(100% - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y:auto;overscroll-behavior:contain}
+
+/* ---------- 自分の柄の壁（くり返します） ---------- */
+.pattern{
+  position:absolute;left:0;right:0;top:0;height:var(--horizon);z-index:1;pointer-events:none;
+  background-image:var(--wall-url);background-repeat:repeat;
+  background-size:var(--pat) auto;
+  background-position:calc(var(--pan,0px) * .4) 0;
+}
+
+/* ---------- 暗い部屋では、文字を明るくします ---------- */
+.room.dark .tag{color:#B3A99E}
+.room.dark .tag b{color:#EDE6DA}
+.room.dark .exit{color:#B3A99E}
+.room.dark .exit .arch{
+  background:linear-gradient(180deg,#0B080D,#171019);
+  box-shadow:inset 0 0 0 1px rgba(255,220,170,.2),0 0 26px rgba(255,200,130,.12)}
+body.dark-room #nav{background:linear-gradient(180deg,transparent,rgba(12,10,14,.82) 55%)}
+body.dark-room .navbtn{color:#EDE6DA;border-color:rgba(237,230,218,.3)}
+body.dark-room .navbtn:hover{background:rgba(237,230,218,.1)}
+body.dark-room .dots i{background:rgba(237,230,218,.32)}
+body.dark-room .dots i.on{background:#EDE6DA}
+body.dark-room #bgm{background:rgba(20,16,24,.66);border-color:rgba(237,230,218,.24);color:#EDE6DA}
+body.dark-room #bgm.playing{background:#EDE6DA;color:#1A1418;border-color:#EDE6DA}
+
+/* ---------- 入口を自分の絵にするとき ---------- */
+body.ent-image #entrance{
+  background:var(--ent-url) center/cover no-repeat,
+             radial-gradient(120% 80% at 50% 62%,var(--night-hi) 0%,var(--night) 62%);
+}
+body.ent-image #entrance::before{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(10,9,12,.6) 0%,rgba(10,9,12,.12) 26%,transparent 42%),
+    linear-gradient(0deg,rgba(10,9,12,.68) 0%,rgba(10,9,12,.16) 24%,transparent 40%);
+}
+body.ent-image #entrance > *{position:relative;z-index:1}
+/* 絵が主役になるように、文字を上、ENTERを下に置きます */
+body.ent-image #entrance{
+  justify-content:flex-start;gap:10px;
+  padding-top:calc(clamp(26px,6vh,62px) + env(safe-area-inset-top));
+  padding-bottom:calc(clamp(26px,7vh,66px) + env(safe-area-inset-bottom));
+}
+body.ent-image .enter{margin-top:auto}
+body.ent-image .door{display:none}
+body.ent-image .ent-title,body.ent-image .ent-eyebrow,body.ent-image .ent-artist{
+  text-shadow:0 2px 16px rgba(0,0,0,.7),0 0 4px rgba(0,0,0,.45)}
+body.ent-image .ent-eyebrow,body.ent-image .ent-artist{color:#DAD4CB}
+body.ent-image .enter{
+  background:rgba(14,12,18,.36);backdrop-filter:blur(3px);
+  border-color:rgba(244,240,232,.46)}
 
 /* ---------- 白フェード ---------- */
 #flash{position:fixed;inset:0;z-index:50;background:#fff;opacity:0;pointer-events:none;
@@ -173,6 +280,34 @@ img{display:block}
 }
 .ghost b{font-family:var(--gothic);font-size:12px;letter-spacing:.08em;color:#5E5E57}
 .ghost span{font-size:10.5px;line-height:1.6}
+
+/* ゆらぎ（光）───────────────────────── */
+.glowbox{position:absolute;pointer-events:none;overflow:hidden}
+.glowbox i{position:absolute;border-radius:50%;display:block;
+  transform:translate(-50%,-50%);mix-blend-mode:screen}
+.glowbox.seq i{opacity:0;transition:opacity .45s ease}
+.glowbox.seq i.on{opacity:1}
+@keyframes gl-flicker{
+  0%,100%{opacity:.35} 18%{opacity:.62} 31%{opacity:.42}
+  52%{opacity:.70} 68%{opacity:.40} 84%{opacity:.58}}
+@keyframes gl-breathe{0%,100%{opacity:.25}50%{opacity:.60}}
+@keyframes gl-steady{0%,100%{opacity:.62}}
+
+/* 部屋の両端に置く飾り ─────────────────── */
+.side-deco{flex:0 0 auto;align-self:center;pointer-events:none;
+  position:relative;height:var(--deco-h,60svh);
+  transform:translateY(var(--deco-y,0px))}
+.side-deco img{height:100%;width:auto;display:block;
+  -webkit-user-drag:none;user-select:none}
+
+/* 拡大したときの、投稿へのリンク ───────────── */
+.lb-link{display:inline-block;margin-top:18px;padding:11px 26px;
+  border:1px solid rgba(255,255,255,.42);
+  font-family:var(--gothic);font-size:12.5px;letter-spacing:.12em;
+  color:#E8EDF2;text-decoration:none;
+  transition:background .25s,border-color .25s}
+.lb-link:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.78)}
+.lb-link[hidden]{display:none}
 /* 作品の下の小さなラベル */
 .tag{margin-top:13px;font-size:10px;letter-spacing:.13em;color:var(--ink-mute);
   text-align:center;line-height:1.6}
@@ -238,6 +373,23 @@ img{display:block}
 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(60,68,75,.26);
   transition:background .3s,transform .3s;cursor:pointer}
 .dots i.on{background:#3C444B;transform:scale(1.35)}
+
+/* ---------- 左右の送り（マウスの方向け） ---------- */
+.swipe{
+  position:fixed;top:50%;translate:0 -50%;z-index:22;
+  width:46px;height:46px;border-radius:50%;
+  /* どの壁の色でも見えるように、暗い丸に明るい矢印 */
+  background:rgba(22,24,27,.5);border:1px solid rgba(255,255,255,.5);
+  color:#FBFBF9;font-size:19px;line-height:1;backdrop-filter:blur(2px);
+  box-shadow:0 3px 12px rgba(0,0,0,.3);
+  opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s,background .2s;
+}
+#gallery.live ~ .swipe{opacity:1;visibility:visible}
+.swipe:hover{background:rgba(22,24,27,.78)}
+.swipe.l{left:12px}
+.swipe.r{right:12px}
+/* 指で操作する画面では出しません */
+@media (hover:none){ .swipe{display:none !important} }
 
 /* ---------- BGM ---------- */
 #bgm{
@@ -335,8 +487,15 @@ img{display:block}
   <button class="navbtn" id="next">次の部屋 →</button>
 </nav>
 
+<!-- 合同展のときだけ出る、ロビーへ戻るボタン -->
+<a class="lobby-btn" id="lobbyBtn" href="#">ロビーへ</a>
+
 <!-- 入場したときの案内 -->
 <div id="hint"><div class="a"></div><div class="b"></div></div>
+
+<!-- 左右の送り（マウスの方向け） -->
+<button class="swipe l" id="swl" aria-label="左へ">‹</button>
+<button class="swipe r" id="swr" aria-label="右へ">›</button>
 
 <!-- BGM -->
 <button id="bgm" aria-label="BGMを再生">♪</button>
@@ -345,7 +504,8 @@ img{display:block}
 <div id="lightbox">
   <button id="lbclose" aria-label="閉じる">✕</button>
   <img id="lbimg" alt="">
-  <div class="lb-text"><h2 id="lbtitle"></h2><p id="lbcap"></p></div>
+  <div class="lb-text"><h2 id="lbtitle"></h2><p id="lbcap"></p>
+    <a class="lb-link" id="lblink" target="_blank" rel="noopener" hidden></a></div>
 </div>
 
 <script>
@@ -357,31 +517,46 @@ const CONFIG = {
   title:    "彩",
   artist:   "kirara",
   role:     "AI ARTIST",
-  profile:  "心ときめく色と光の世界を\nInstagramを中心に発信しています🎀\nお気に入りの一枚はインテリアにも。\n\nかわいい×幻想アートの余韻を残して\n次はあなたの色で物語を楽しんでみませんか？\n大人の塗り絵『時を彩る アンティークの世界』\nこちらからご覧いただけます🌈",
+  profile:  "毎日やることに追われて、\n自分が何を好きだったのか\nわからなくなることはありませんか？\n\nお気に入りの絵を飾り\n紅茶を片手に過ごす夜☕\n\nいくつになっても心ときめくものに\n囲まれて暮らしたい🌈\n\nもしも お気に入りの一枚が\nあなたのお部屋を彩るとしたら？\nInstagramのDMに 気になる作品名を送ってください。\nお部屋に飾ったイメージを無料でご提案します。\n眺める楽しさから、彩る楽しさへ。",
   closing:  "ご覧いただきありがとうございました♡",
   links: [
     { label:"『大人の塗り絵』", url:"https://www.amazon.co.jp/%E5%A4%A7%E4%BA%BA%E3%81%AE%E5%A1%97%E3%82%8A%E7%B5%B5-%E6%99%82%E3%82%92%E5%BD%A9%E3%82%8B%E3%82%A2%E3%83%B3%E3%83%86%E3%82%A3%E3%83%BC%E3%82%AF%E3%81%AE%E4%B8%96%E7%95%8C-kirara/dp/B0HFMW2FHG/ref=sr_1_1?__mk_ja_JP=%E3%82%AB%E3%82%BF%E3%82%AB%E3%83%8A&crid=1B1HETRPH6ZZG&dib=eyJ2IjoiMSJ9.Uk8XVtyV_pyt8wh_jMh1rg.zwlHopOozWIyUb2C4Lf7NokdepQM_KzklUgyOtGafpM&dib_tag=se&keywords=%E6%99%82%E3%82%92%E5%BD%A9%E3%82%8B%E3%82%A2%E3%83%B3%E3%83%86%E3%82%A3%E3%83%BC%E3%82%AF%E3%81%AE%E4%B8%96%E7%95%8C&qid=1790773274&sprefix=%E6%99%82%E3%82%92%E5%BD%A9%E3%82%8B%E3%82%A2%E3%83%B3%E3%83%86%E3%82%A3%E3%83%BC%E3%82%AF%E3%81%AE%E4%B8%96%E7%95%8C%2Caps%2C236&sr=8-1" },
     { label:"Instagram", url:"https://www.instagram.com/kirara_aiart?igsh=a2oweDlpbXR1b3Z4&igsi=a2oweDlpbXR1b3Z4" },
     { label:"オランダハーグ展 書籍", url:"https://heyzine.com/flip-book/661d6bf269.html" }
-  ]
+  ],
+
+  /* 壁　color＝色で決める／scene＝自分の絵／pattern＝自分の柄 */
+  wall:     { type:"scene", file:"wall01.png", left:1, right:1, dark:false },
+  /* 合同展のロビーのURL。空ならひとりの展示です */
+  lobby: "",
+  /* GA4の測定ID。空なら何も計測しません */
+  ga: "",
+  /* 入口の絵のファイル名。空なら、いままでの扉になります */
+  entrance: "",
+  /* 入口の絵に置いた光 */
+  entranceGlow: null,
+  /* 部屋の両端に置く飾り */
+  side: { left:"", right:"", height:62, offset:0 },
+  /* ④で決めた色が暗い色のときは true にします */
+  dark: false
 };
 
 const ROOMS = [
-  { name:"Jewel Room", jp:"カラフルと光の宝石", works:[
+  { name:"Jewel Room", jp:"カラフルと光の宝石", color:"", wall:"wall01.png", dark:false, works:[
       { file:"art01.png", title:"わたしらしく咲く", caption:"好きなものに囲まれてやさしく色づく" },
       { file:"art02.png", title:"ジュエルの花園", caption:"寄り添うだけでいつもの景色が特別になる" },
       { file:"art03.png", title:"水鏡の宝石", caption:"ココロはいつもわたしらしく" },
-      { file:"art04.png", title:"ふたりの小さな花園", caption:"そばにいると幸せはふくらんでいくね" },
+      { file:"art04.png", title:"ふたりの小さな楽園", caption:"そばにいると幸せはふくらんでいくね" },
       { file:"art05.png", title:"仔猫のひとやすみ", caption:"ぬくもりはいつもそばに" }
   ]},
-  { name:"Exhibition Room", jp:"出展・雑誌掲載作品", works:[
+  { name:"Exhibition Room", jp:"出展・雑誌掲載作品", color:"", wall:"wall02.png", dark:false, works:[
       { file:"art06.png", title:"真紅の意志で私を描く", caption:"強さと儚さをまとい、まだ見ぬ景色へ｜AVEA AIアート展2025 入選" },
       { file:"art07.png", title:"春の訪れ", caption:"ときめきはわたしの世界を色づける｜オランダハーグ展 書籍掲載" },
       { file:"art08.png", title:"未来は選び続けたその先へ", caption:"未来の光を見つめて変わり続ける｜デジ絵2026出展" },
       { file:"art09.png", title:"深海に咲くたおやかな光", caption:"Where Tender Light Blooms in the Deep｜オランダハーグ展出展" },
       { file:"art10.png", title:"星空の魔力", caption:"動画作品「CrystalForest ーイレアとレオの冒険ー」の、その先を描いた物語｜ AVEA AIアート展2026 特選" }
   ]},
-  { name:"Wave Rush", jp:"光と流れの現代アート", works:[
+  { name:"Wave Rush", jp:"光と流れの現代アート", color:"", wall:"wall03.png", dark:false, works:[
       { file:"art11.png", title:"Blooming Within ― 内なる色が咲く ―", caption:"凛と咲いて生まれる新しいかたち" },
       { file:"art12.png", title:"Ride the Wave ― 変化の波をまとって ―", caption:"浮世絵とシフォンが出会う時代を超えた新しいファッション" },
       { file:"art13.png", title:"Go for happiness！｜デザインTシャツ販売", caption:"喜びが力強い活力を生み出す｜AI FASHION CHALLENGE T-shirt Design Contest 2026 選定作品" },
@@ -395,21 +570,307 @@ const ROOMS = [
    ============================================================ */
 
 const $ = s => document.querySelector(s);
+
+/* GA4（オプション）。測定IDが入っているときだけ動きます */
+if (CONFIG.ga){
+  const gs = document.createElement('script');
+  gs.async = true;
+  gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(CONFIG.ga);
+  document.head.appendChild(gs);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ window.dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', CONFIG.ga);
+}
+function track(name, data){
+  if (CONFIG.ga && typeof gtag === 'function') gtag('event', name, data || {});
+}
+
 const roomsEl = $('#rooms');
+const scrolls = [];        /* 部屋ごとの横スクロール */
 let index = 0;
+
+/* ---------- 壁と入口 ---------- */
+const WALL = CONFIG.wall || { type:"color" };
+const ROOT = document.documentElement.style;
+const scenes = [];         /* 絵の壁の部屋ごとの情報 */
+
+/* ---------- 部屋ごとの壁の色 ---------- */
+const WALL_KEYS = ['--wall','--wall-hi','--wall-dk','--floor','--floor-dk'];
+const roomColor = [];     /* 部屋ごとの色（空なら共通の色） */
+
+function readRoomColor(text){
+  const out = {};
+  String(text || '').split(/[\n;]/).forEach(line => {
+    const m = line.match(/(--[a-z-]+)\s*:\s*([^;]+)/i);
+    if (m && WALL_KEYS.indexOf(m[1]) >= 0) out[m[1]] = m[2].trim();
+  });
+  return out;
+}
+function paintRoom(sec, room){
+  const c = readRoomColor(room && room.color);
+  Object.keys(c).forEach(k => sec.style.setProperty(k, c[k]));
+  return c;
+}
+/* 下のナビは部屋の外にあるので、いまの部屋の色に合わせます */
+function applyChrome(i){
+  const c = roomColor[i] || {};
+  const r = document.documentElement.style;
+  WALL_KEYS.forEach(k => r.removeProperty(k));
+  Object.keys(c).forEach(k => r.setProperty(k, c[k]));
+}
+
+const roomDark = [];       /* 部屋ごとの暗さ */
+const globalDark = (WALL.type === 'color') ? !!CONFIG.dark : !!WALL.dark;
+
+/* 合同展のときは、ロビーから入ってくるので、入口の扉は出しません */
+const IN_GROUP = !!CONFIG.lobby;
+if (IN_GROUP){
+  document.body.classList.add('in-group');
+  const ge = document.getElementById('entrance');
+  if (ge) ge.remove();
+  const gb = document.getElementById('lobbyBtn');
+  if (gb){ gb.href = CONFIG.lobby; gb.style.display = 'inline-flex'; }
+}
+
+if (CONFIG.entrance && !IN_GROUP){
+  document.body.classList.add('ent-image');
+  ROOT.setProperty('--ent-url', 'url("' + CONFIG.entrance + '")');
+}
+
+/* 入口の絵に置いた光 */
+if (CONFIG.entrance && !IN_GROUP && CONFIG.entranceGlow &&
+    CONFIG.entranceGlow.list && CONFIG.entranceGlow.list.length){
+  const ent = document.getElementById('entrance');
+  if (ent){
+    if (getComputedStyle(ent).position === 'static') ent.style.position = 'relative';
+    const clip = document.createElement('div');
+    clip.style.cssText =
+      'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0';
+    ent.appendChild(clip);
+    const probe = new Image();
+    probe.onload = () => {
+      glowLayer(clip, CONFIG.entranceGlow,
+        () => fitCover(ent, probe.naturalWidth, probe.naturalHeight));
+    };
+    probe.src = CONFIG.entrance;
+  }
+}
+
+/* 部屋の両端に置く飾り */
+const SIDE = CONFIG.side || {};
+function makeSide(file, glow){
+  if (!file) return null;
+  const d = document.createElement('div');
+  d.className = 'side-deco';
+  d.style.setProperty('--deco-h', (SIDE.height || 60) + 'svh');
+  d.style.setProperty('--deco-y', (SIDE.offset || 0) + 'px');
+  const im = document.createElement('img');
+  im.alt = ''; im.draggable = false;
+  im.onerror = () => d.remove();
+  im.src = file;
+  d.appendChild(im);
+  if (glow && glow.list && glow.list.length){
+    const gl = glowLayer(d, glow, () => fitContain(im, im.naturalWidth, im.naturalHeight));
+    if (gl) im.addEventListener('load', gl.fit);
+  }
+  return d;
+}
+if (WALL.file && (WALL.type === 'scene' || WALL.type === 'pattern')){
+  document.body.classList.add('wall-' + WALL.type);
+  if (WALL.type === 'pattern') ROOT.setProperty('--pat', (WALL.size || 240) + 'px');
+}
+
+/* 絵の壁：左右の飾りを端に置いて、真ん中だけ横に伸ばします（部屋ごとに計算します） */
+function layoutOne(e){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const W = vh * e.ratio;
+  const L = Math.min(.45, Math.max(0, (WALL.left  || 0) / 100));
+  const R = Math.min(.45, Math.max(0, (WALL.right || 0) / 100));
+  const mid = Math.max(.1, 1 - L - R);
+  e.sec.classList.toggle('cover', L <= 0 && R <= 0);
+  let sl = W * L, sr = W * R;
+  /* 画面が狭いときは、飾りの内側を切って真ん中の場所をつくります */
+  const room = Math.max(80, vw - 110);
+  if (sl + sr > room){ const k = room / (sl + sr); sl *= k; sr *= k; }
+  const M = Math.max(40, vw - sl - sr);
+  const scale = M / (W * mid);
+  const st = e.sec.style;
+  st.setProperty('--wall-w', W.toFixed(1) + 'px');
+  st.setProperty('--vis-l', sl.toFixed(1) + 'px');
+  st.setProperty('--vis-r', sr.toFixed(1) + 'px');
+  st.setProperty('--mid-w', (W * scale).toFixed(1) + 'px');
+  st.setProperty('--mid-x', (-(W * L * scale)).toFixed(1) + 'px');
+}
+function layoutScene(){ scenes.forEach(layoutOne); }
+window.addEventListener('resize', layoutScene);
+
+/* 下のナビは部屋の外にあるので、いまの部屋に合わせます */
+function applyChrome(i){
+  const c = roomColor[i] || {};
+  WALL_KEYS.forEach(k => ROOT.removeProperty(k));
+  Object.keys(c).forEach(k => ROOT.setProperty(k, c[k]));
+  document.body.classList.toggle('dark-room', !!roomDark[i]);
+}
+
+/* 部屋に、壁の色・絵・柄を敷きます */
+function dressRoom(sec, room, i){
+  /* プロフィールの部屋は、最後の部屋と同じ壁にします */
+  if (!room) room = ROOMS[ROOMS.length - 1] || null;
+  const c = readRoomColor(room && room.color);
+  Object.keys(c).forEach(k => sec.style.setProperty(k, c[k]));
+  roomColor[i] = c;
+
+  const own = !!((room && room.color) || (room && room.wall));
+  const dk = own ? !!(room && room.dark) : globalDark;
+  roomDark[i] = dk;
+  if (dk) sec.classList.add('dark');
+
+  const file = (room && room.wall) || WALL.file;
+  if (WALL.type === 'scene' && file){
+    sec.style.setProperty('--wall-url', 'url("' + file + '")');
+    ['scene-m','scene-l','scene-r'].forEach(k => {
+      const d = document.createElement('div'); d.className = k; sec.appendChild(d);
+    });
+    const e = { sec:sec, ratio:0.8 };
+    scenes.push(e);
+    layoutOne(e);
+    const probe = new Image();
+    probe.onload = () => {
+      if (probe.naturalHeight) e.ratio = probe.naturalWidth / probe.naturalHeight;
+      layoutOne(e);
+    };
+    probe.onerror = () => {
+      /* その名前の絵が無いときは、色の壁に戻します */
+      sec.classList.add('nowall');
+      [...sec.querySelectorAll('.scene-l,.scene-r,.scene-m')].forEach(d => d.remove());
+      const n = scenes.indexOf(e);
+      if (n >= 0) scenes.splice(n, 1);
+    };
+    probe.src = file;
+  } else if (WALL.type === 'pattern' && file){
+    sec.style.setProperty('--wall-url', 'url("' + file + '")');
+    const d = document.createElement('div'); d.className = 'pattern'; sec.appendChild(d);
+  }
+}
 
 /* ファイル名が .mp4 / .webm なら動画として扱います */
 const isMovie = f => /\.(mp4|webm|mov)$/i.test(f);
 
-/* 入口 */
-$('#entTitle').textContent = CONFIG.title;
-$('#entArtist').textContent = CONFIG.artist;
+/* ============================================================
+   ゆらぎ（光）
+   ゆらぎツールの書き出しを、絵の上に置きます
+   ============================================================ */
+const GLOW_TONES = {
+  ember:  ['rgba(255,170,80,.95)',  'rgba(255,140,50,.35)'],
+  warm:   ['rgba(255,214,150,.95)', 'rgba(255,180,90,.35)'],
+  window: ['rgba(255,240,210,.95)', 'rgba(255,225,175,.35)'],
+  cool:   ['rgba(205,230,255,.95)', 'rgba(150,195,245,.35)'],
+  rose:   ['rgba(255,205,225,.95)', 'rgba(255,160,200,.35)']
+};
+
+/* host … 光を入れる場所（position:relative であること）
+   g    … { mode, step, list:[{x,y,size,power,tone,motion,speed}] }
+   measure … 絵が実際に見えている四角 {x,y,w,h} を返す関数        */
+function glowLayer(host, g, measure){
+  if (!g || !g.list || !g.list.length || !host) return null;
+  const seq = (g.mode === 'sequence');
+  const box = document.createElement('div');
+  box.className = 'glowbox' + (seq ? ' seq' : '');
+
+  const dots = g.list.map((p, i) => {
+    const t = GLOW_TONES[p.tone] || GLOW_TONES.warm;
+    const sp = (+p.speed || 3.4);
+    const el = document.createElement('i');
+    el.style.left = (+p.x || 0) + '%';
+    el.style.top  = (+p.y || 0) + '%';
+    el.style.background =
+      'radial-gradient(closest-side,' + t[0] + ',' + t[1] + ',transparent)';
+    el.style.filter =
+      'brightness(' + (((p.power == null ? 100 : +p.power)) / 100).toFixed(2) + ')';
+    const anim = 'gl-' + (p.motion || 'flicker') + ' ' + sp + 's ease-in-out infinite';
+    if (seq){ el.dataset.anim = anim; }
+    else {
+      el.style.animation = anim;
+      el.style.animationDelay = (-(((i * 0.37) % 1) * sp)).toFixed(2) + 's';
+    }
+    box.appendChild(el);
+    return el;
+  });
+  host.appendChild(box);
+
+  function fit(){
+    const r = measure();
+    if (!r || !r.w || !r.h) return;
+    box.style.left = r.x + 'px';
+    box.style.top  = r.y + 'px';
+    box.style.width  = r.w + 'px';
+    box.style.height = r.h + 'px';
+    const k = r.w / r.h;
+    dots.forEach((el, i) => {
+      const s = +g.list[i].size || 8;
+      el.style.width  = s + '%';
+      el.style.height = (s * k) + '%';
+    });
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
+  if (seq){
+    const order = dots.map((el, i) => ({ el:el, y:+g.list[i].y || 0 }))
+                      .sort((a, b) => b.y - a.y);
+    const step = +g.step || 95;
+    let done = false;
+    const run = () => {
+      if (done) return; done = true;
+      order.forEach((o, i) => setTimeout(() => {
+        o.el.classList.add('on');
+        o.el.style.animation = o.el.dataset.anim;
+      }, step * i));
+    };
+    if ('IntersectionObserver' in window){
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting){ run(); io.disconnect(); }
+      }), { threshold:0.25 });
+      io.observe(host);
+    } else run();
+  }
+  return { box:box, fit:fit };
+}
+
+/* 絵が「はみ出さずに収まって」見えているときの四角（object-fit:contain） */
+function fitContain(el, nw, nh){
+  const ow = el.offsetWidth, oh = el.offsetHeight;
+  let x = el.offsetLeft, y = el.offsetTop, w = ow, h = oh;
+  if (nw && nh && ow && oh){
+    const s = Math.min(ow / nw, oh / nh);
+    w = nw * s; h = nh * s;
+    x += (ow - w) / 2; y += (oh - h) / 2;
+  }
+  return { x:x, y:y, w:w, h:h };
+}
+/* 絵が「いっぱいに広がって」見えているときの四角（background cover） */
+function fitCover(el, nw, nh){
+  const ow = el.clientWidth, oh = el.clientHeight;
+  let x = 0, y = 0, w = ow, h = oh;
+  if (nw && nh && ow && oh){
+    const s = Math.max(ow / nw, oh / nh);
+    w = nw * s; h = nh * s;
+    x = (ow - w) / 2; y = (oh - h) / 2;
+  }
+  return { x:x, y:y, w:w, h:h };
+}
+
+/* 入口（合同展のときは、入口そのものがありません） */
+const _et = $('#entTitle');  if (_et) _et.textContent = CONFIG.title;
+const _ea = $('#entArtist'); if (_ea) _ea.textContent = CONFIG.artist;
 document.title = CONFIG.title + ' ／ ' + CONFIG.artist;
 
 /* 会場を組み立てる */
 ROOMS.forEach((room, ri) => {
   const sec = document.createElement('section');
   sec.className = 'room';
+  dressRoom(sec, room, ri);
   const scroll = document.createElement('div');
   scroll.className = 'wall-scroll';
   const wall = document.createElement('div');
@@ -420,7 +881,13 @@ ROOMS.forEach((room, ri) => {
   plate.innerHTML = esc(room.name) + (room.jp ? '<small>' + esc(room.jp) + '</small>' : '');
   wall.appendChild(plate);
 
+  const decoL = makeSide(SIDE.left, SIDE.glowL);
+  if (decoL) wall.appendChild(decoL);
+
   room.works.forEach(w => wall.appendChild(makeArt(w)));
+
+  const decoR = makeSide(SIDE.right, SIDE.glowR);
+  if (decoR) wall.appendChild(decoR);
 
   const isLast = (ri === ROOMS.length - 1);
   const exit = document.createElement('button');
@@ -434,12 +901,14 @@ ROOMS.forEach((room, ri) => {
     sec.style.setProperty('--pan', (-scroll.scrollLeft) + 'px');
   }, { passive:true });
   sec.appendChild(scroll);
+  scrolls.push(scroll);
   roomsEl.appendChild(sec);
 });
 
 /* プロフィールの部屋 */
 const psec = document.createElement('section');
 psec.className = 'room profile-room';
+dressRoom(psec, null, ROOMS.length);
 const pscroll = document.createElement('div');
 pscroll.className = 'wall-scroll';
 const pwall = document.createElement('div');
@@ -462,6 +931,7 @@ pwall.innerHTML =
   '</div>';
 pscroll.appendChild(pwall);
 psec.appendChild(pscroll);
+scrolls.push(pscroll);
 roomsEl.appendChild(psec);
 
 const TOTAL = ROOMS.length + 1;
@@ -499,11 +969,24 @@ function makeArt(w){
     el.tabIndex = -1;
     frame.innerHTML =
       '<div class="ghost"><b>' + esc(w.file) + '</b>' +
-      '<span>この名前でファイルを置くと<br>ここに表示されます</span></div>';
+      '<span>この名前でファイルを置くと<br>ここに表示されます<br>' +
+      '（名前はすべて小文字です）</span></div>';
   };
   media.src = w.file;
   frame.appendChild(media);
   el.appendChild(frame);
+
+  /* この作品に置かれた光（ゆらぎ） */
+  if (w.glow && w.glow.list && w.glow.list.length){
+    const gl = glowLayer(frame, w.glow, () => fitContain(
+      media,
+      media.naturalWidth  || media.videoWidth,
+      media.naturalHeight || media.videoHeight));
+    if (gl){
+      media.addEventListener('load', gl.fit);
+      media.addEventListener('loadedmetadata', gl.fit);
+    }
+  }
 
   /* 画面に入っていない動画は止めておく（スマホを軽くするため） */
   if (movie && 'IntersectionObserver' in window){
@@ -541,7 +1024,24 @@ function go(i){
   [...dots.children].forEach((d, n) => d.classList.toggle('on', n === index));
   $('#prev').disabled = index === 0;
   $('#next').disabled = index === TOTAL - 1;
+  applyChrome(index);
+  showSwipe();
 }
+
+/* 横に続きがある部屋のときだけ、左右の送りを出します */
+function showSwipe(){
+  const s = scrolls[index];
+  const can = !!s && s.scrollWidth > s.clientWidth + 4;
+  ['#swl','#swr'].forEach(k => { const b = $(k); if (b) b.style.display = can ? '' : 'none'; });
+}
+function slide(dir){
+  const s = scrolls[index];
+  if (!s) return;
+  s.scrollBy({ left: dir * s.clientWidth * 0.8, behavior:'smooth' });
+}
+$('#swl').addEventListener('click', () => slide(-1));
+$('#swr').addEventListener('click', () => slide(1));
+window.addEventListener('resize', showSwipe);
 $('#prev').addEventListener('click', () => go(index - 1));
 $('#next').addEventListener('click', () => go(index + 1));
 go(0);
@@ -562,20 +1062,48 @@ function showHint(){
   const hint = $('#hint');
   if (!hint) return;
   const touch = window.matchMedia('(hover: none)').matches;
-  hint.querySelector('.a').textContent =
-    touch ? '← 横にスワイプして展示をご覧ください →'
-          : '← 横にスクロールして展示をご覧ください →';
+  /* 作品が1点だけなど、横に動かない部屋では、動かし方の案内は出しません */
+  const sc = scrolls[index];
+  const movable = !!sc && sc.scrollWidth > sc.clientWidth + 4;
+  const a = hint.querySelector('.a');
+  a.style.display = movable ? '' : 'none';
+  a.textContent = !movable ? ''
+    : (touch ? '← 横にスワイプして展示をご覧ください →'
+             : '← 左右の ‹ › か、マウスのホイールで動かせます →');
   hint.querySelector('.b').textContent =
     touch ? '作品をタップすると拡大できます'
           : '作品をクリックすると拡大できます';
   setTimeout(() => hint.classList.add('on'), 500);
   setTimeout(() => hint.classList.remove('on'), 4200);
 }
-$('#enterBtn').addEventListener('click', enter);
-$('#door').addEventListener('click', enter);
+const _eb = $('#enterBtn'); if (_eb) _eb.addEventListener('click', enter);
+const _dr = $('#door');     if (_dr) _dr.addEventListener('click', enter);
+
+/* 合同展のときは、開いた時点でもう中にいます */
+if (IN_GROUP){
+  $('#gallery').classList.add('live');
+  setTimeout(showHint, 400);
+}
 
 /* 拡大表示 */
 const lb = $('#lightbox');
+/* 投稿のURLから、ボタンの文字を決めます */
+function linkLabel(url){
+  const h = String(url || '').toLowerCase();
+  if (h.indexOf('instagram.') >= 0) return 'Instagram で見る';
+  if (h.indexOf('threads.')   >= 0) return 'Threads で見る';
+  if (h.indexOf('note.com')   >= 0) return 'note で読む';
+  if (h.indexOf('youtube.') >= 0 || h.indexOf('youtu.be') >= 0) return 'YouTube で見る';
+  if (h.indexOf('x.com') >= 0 || h.indexOf('twitter.') >= 0) return 'X で見る';
+  if (h.indexOf('pixiv.') >= 0) return 'pixiv で見る';
+  if (h.indexOf('tiktok.') >= 0) return 'TikTok で見る';
+  if (h.indexOf('minne.') >= 0 || h.indexOf('booth.') >= 0 ||
+      h.indexOf('base.shop') >= 0 || h.indexOf('base.ec') >= 0) return 'ショップで見る';
+  return 'この作品の投稿を見る';
+}
+
+let lbGlow = null;
+
 function openLightbox(w){
   const movie = isMovie(w.file);
   const old = document.getElementById('lbimg');
@@ -594,12 +1122,43 @@ function openLightbox(w){
   old.replaceWith(m);
   $('#lbtitle').textContent = w.title || '';
   $('#lbcap').textContent = w.caption || '';
+
+  track('art_open', { art_title: w.title || '', art_file: w.file || '' });
+
+  /* 投稿へのリンク */
+  const a = $('#lblink');
+  if (a){
+    if (w.link){
+      a.href = w.link;
+      a.textContent = linkLabel(w.link);
+      a.hidden = false;
+      a.onclick = () => track('art_link',
+        { art_title: w.title || '', link_url: w.link });
+    } else {
+      a.hidden = true;
+      a.removeAttribute('href');
+    }
+  }
+
+  /* 拡大したほうにも、同じ光を置きます */
+  if (lbGlow && lbGlow.box) lbGlow.box.remove();
+  lbGlow = null;
+  if (w.glow && w.glow.list && w.glow.list.length){
+    lbGlow = glowLayer(lb, w.glow, () => fitContain(
+      m, m.naturalWidth || m.videoWidth, m.naturalHeight || m.videoHeight));
+    if (lbGlow){
+      m.addEventListener('load', lbGlow.fit);
+      m.addEventListener('loadedmetadata', lbGlow.fit);
+    }
+  }
+
   lb.classList.add('on');
 }
 function closeLightbox(){
   lb.classList.remove('on');
   const m = document.getElementById('lbimg');
   if (m && m.tagName === 'VIDEO') m.pause();
+  if (lbGlow && lbGlow.box){ lbGlow.box.remove(); lbGlow = null; }
 }
 $('#lbclose').addEventListener('click', closeLightbox);
 lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
